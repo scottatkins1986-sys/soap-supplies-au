@@ -1,6 +1,7 @@
 """Builds the static site from data/*.csv into site/. Run: python build.py"""
 import csv, datetime as dt, html, os, re, shutil, sys
 from urllib.parse import quote
+import seo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site")
@@ -54,16 +55,17 @@ a{color:var(--acc)}h1{font-size:1.15rem;margin:0}h2{font-size:1.5rem}nav{display
 input{width:100%;font:inherit;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 footer{font-size:.85rem;color:var(--mute);margin-top:2rem;border-top:1px solid var(--line)}"""
 
-def page(path, title, desc, body, cats, affiliate):
+def page(path, title, desc, body, cats, affiliate, head=""):
     canon = f'<link rel="canonical" href="{BASE_URL}/{"" if path == "index.html" else path[:-5]}">' if BASE_URL else ""
     nav = "".join(f'<a href="{slug(c)}.html">{e(c)}</a>' for c in cats)
+    nav += '<a href="guides.html">Guides</a><a href="labelling-basics.html">Labelling</a><a href="about.html">About</a>'
     disc = "Some links are affiliate links; we may earn a commission at no extra cost to you. " if affiliate else "Supplier links are not affiliate links. "
     doc = f"""<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}<style>{CSS}</style></head><body>
+<title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}{head}<style>{CSS}</style></head><body>
 <header><h1><a href="index.html">{e(SITE)}</a></h1><nav>{nav}</nav></header><main>{body}
 <div class="card"><strong>Know your true cost per bar.</strong> SoapTech HQ, our Android app, does lye calculation, batch costing and safety checks.
 <br><a href="{APP_URL}">Get SoapTech HQ on Google Play</a></div></main>
-<footer><p>{disc}Prices are in AUD, checked on the date shown, exclude shipping and can change; confirm on the supplier's site. General information only, not safety or legal advice.</p>
+<footer><p>{disc}<a href="about.html">How this site works</a>. Prices are in AUD, checked on the date shown, exclude shipping and can change; confirm on the supplier's site. General information only, not safety or legal advice.</p>
 <p>A Luvora Tech site. Price wrong, or want your store listed? <a href="mailto:{EMAIL}">{EMAIL}</a></p></footer></body></html>"""
     with open(os.path.join(OUT, path), "w", encoding="utf-8") as f: f.write(doc)
 
@@ -99,13 +101,34 @@ def build():
             tables += f'<h3>Sold by {"weight" if basis == "g" else "volume"}</h3><div class="scroll"><table><tr><th>Supplier</th><th>Size</th><th>Price</th><th>Per 100 {basis}</th><th>Checked</th></tr>{body}</table></div>'
         safety = '<p class="card warn">Caustic soda causes severe burns. Wear eye protection and gloves, add it to water (never water to it) and keep it away from children.</p>' if "caustic" in name.lower() else ""
         two = '<p class="mute">Weight and volume are listed separately because 1 L of oil does not weigh 1 kg.</p>' if len({r["basis"] for r in rs}) > 1 else ""
-        page(f"{slug(name)}.html", f"{name}: prices in Australia", f"Compare {name} unit prices from Australian suppliers.",
-             f"<h2>{e(name)}</h2>{safety}{two}{tables}", cats, affiliate)
+        crumb = f'<p><small><a href="index.html">Home</a> / <a href="{slug(cat)}.html">{e(cat)}</a></small></p>'
+        others = [n for c, n in sorted(products) if c == cat]
+        i = others.index(name)
+        near = (others[i + 1:] + others[:i])[:6]
+        related = "".join(f'<li><a href="{slug(n)}.html">{e(n)}</a></li>' for n in near)
+        related = f"<h3>More {e(cat.lower())}</h3><ul>{related}</ul>" if near else ""
+        related += "".join(f'<p><a href="{f}">{e(t)}</a></p>' for f, t, _, test in seo.GUIDES if test(name))
+        low = " and ".join(f"from {money(r['unit_price'])} per 100 {b}" for b, r in best.items())
+        desc = f"{name} prices in Australia {low}. Compare {len(rs)} listed prices with dates checked." if low else f"{name} listed prices from Australian suppliers, with dates checked."
+        page(f"{slug(name)}.html", f"{name}: prices in Australia", desc,
+             f"{crumb}<h2>{e(name)}</h2>{safety}{seo.intro(e, name, rs, best)}{two}{tables}{related}", cats, affiliate,
+             seo.schema(BASE_URL, name, cat, slug(name), slug(cat), rs))
         urls.append(slug(name))
     for cat in cats:
         page(f"{slug(cat)}.html", f"{cat}: unit prices in Australia", f"Compare {cat.lower()} prices per 100 g or 100 mL from Australian suppliers.",
              f"<h2>{e(cat)}</h2>{''.join(cards[cat])}", cats, affiliate)
         urls.append(slug(cat))
+    links = ""
+    for f, title, text, test in seo.GUIDES:
+        body = seo.guide(e, slug, products, best_of, text, test)
+        if not body: continue
+        page(f, f"{title}: Australian prices", text[:155], f"<h2>{e(title)}</h2>{body}", cats, affiliate)
+        links += f'<div class="card"><a href="{f}">{e(title)}</a></div>'
+        urls.append(f[:-5])
+    page("guides.html", "Ingredient price guides", "Side by side unit price comparisons for soap and candle ingredients.", f"<h2>Guides</h2>{links}", cats, affiliate)
+    page("labelling-basics.html", "Australian soap and cosmetic labelling basics", "General information on ingredient lists, weight marking, claims and AICIS for Australian soap makers. Not legal advice.", seo.LABELLING, cats, affiliate)
+    page("about.html", "How this site works and disclosure", "Who runs this site, where prices come from and how links are handled.", seo.about(e, EMAIL), cats, affiliate)
+    urls += ["guides", "labelling-basics", "about"]
     home = ('<p>The real price per 100 g or 100 mL for soap and skincare ingredients from Australian suppliers.</p>'
             '<input id="q" type="search" placeholder="Search ingredients" aria-label="Search ingredients">'
             + "".join(f"<section><h2>{e(c)}</h2>{''.join(cards[c])}</section>" for c in cats)
