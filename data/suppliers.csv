@@ -1,10 +1,14 @@
-supplier,affiliate_link_template,notes
-Aussie Candle Supplies,,Template may use {url} or {url_encoded}
-Chemox,,Template may use {url} or {url_encoded}
-Glass Bottles Direct,,Template may use {url} or {url_encoded}
-Green Living Australia,,Template may use {url} or {url_encoded}
-Heirloom Body Care,,Template may use {url} or {url_encoded}
-Naturals,,Template may use {url} or {url_encoded}
-New Directions Australia,,Template may use {url} or {url_encoded}
-Range Products (Perth WA),,Template may use {url} or {url_encoded}
-Soapmaid (VIC),,Template may use {url} or {url_encoded}
+supplier,affiliate_link_template,website,affiliate_program,terms_on_automated_collection,data_source,collection,checked,notes
+Range Products (Perth WA),,https://www.rangeproducts.com.au,none found,"No ban found in terms; copyright reserved over site material",Public WooCommerce store feed (450 products) and sitemap,auto,2026-12-30,Courtesy email recommended
+Aussie Soap Supplies,,https://aussiesoapsupplies.com.au,none found,No ban found in terms,Sitemap and product pages (robots.txt asks 10s between requests),auto,2026-12-30,
+Green Living Australia,,https://www.greenlivingaustralia.com.au,none found,"No ban found; reproduction of site material restricted",Sitemap and product pages (robots.txt asks 1s between requests),auto,2026-12-30,
+N-Essentials,,https://n-essentials.com.au,"10% per sale, 30-day cookie (Commission Factory)",No ban on the terms page read; other policy pages not read,Manual entry until affiliate approval; data feed not mentioned,manual,2026-12-30,Apply to affiliate program
+Eroma,,https://eroma.com.au,none found,"No ban found in terms; platform requires automated agents to identify themselves and authenticate",Manual entry,manual,2026-12-30,
+Aussie Candle Supplies,,https://www.aussiecandlesupplies.com.au,none found,"No ban found in terms; platform requires automated agents to identify themselves and authenticate",Manual entry,manual,2026-12-30,
+Naturals,,https://www.naturals.com.au,none found,"Terms page is effectively empty; platform requires automated agents to identify themselves and authenticate",Manual entry,manual,2026-12-30,
+Glass Bottles Direct,,https://www.glassbottlesdirect.net.au,none found,No terms page found (unverified),Manual entry,manual,2026-12-30,
+Soapmaid (VIC),,https://www.soapmaid.com,none found,Terms forbid scraping,None,skip,2026-12-30,
+Heirloom Body Care,,https://heirloombodycare.com.au,none found,Terms forbid scraping,None,skip,2026-12-30,
+Chemox,,https://chemox.com.au,none found,Terms forbid scraping,None,skip,2026-12-30,
+Escentials of Australia,,https://escentialsofaustralia.com,none found,Terms forbid scraping,None,skip,2026-12-30,
+New Directions Australia,,https://www.newdirections.com.au,not checked,Site refused automated request (403); terms not read,None,skip,2026-12-30,
