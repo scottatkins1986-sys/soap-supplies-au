@@ -22,6 +22,6 @@ jobs:
           git diff --quiet data/products.csv || (git commit -m "Weekly price refresh" data/products.csv && git push)
       - uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy site --project-name=soap-supplies-au
